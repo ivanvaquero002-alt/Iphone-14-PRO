@@ -1,70 +1,39 @@
-// Canciones de la carpeta Web-Proyecto--1--NO-TOCAR
+// Canciones subidas al repositorio Iphone-14-PRO
 const tracks = [
   {
     title: "Electric Dreams",
     artist: "Local Library",
-    src: encodeURI("Electric Dreams.mp3"),
+    file: "Electric Dreams.mp3",
     gradient: "linear-gradient(135deg, #ff4ecd 0%, #6d28d9 100%)"
-  },
-  {
-    title: "Electric Space",
-    artist: "Local Library",
-    src: encodeURI("Electric Space.mp3"),
-    gradient: "linear-gradient(135deg, #3b82f6 0%, #7e22ce 100%)"
-  },
-  {
-    title: "Hip-Hop Shrine",
-    artist: "Local Library",
-    src: encodeURI("Hip-Hop Shrine.mp3"),
-    gradient: "linear-gradient(135deg, #f97316 0%, #be123c 100%)"
   },
   {
     title: "Intermission",
     artist: "Local Library",
-    src: encodeURI("Intermission.mp3"),
+    file: "Intermission.mp3",
     gradient: "linear-gradient(135deg, #06b6d4 0%, #1e3a8a 100%)"
-  },
-  {
-    title: "Intermission Origin",
-    artist: "Local Library",
-    src: encodeURI("Intermission-origin.mp3"),
-    gradient: "linear-gradient(135deg, #10b981 0%, #0f766e 100%)"
-  },
-  {
-    title: "Modern Hip-Hop",
-    artist: "Local Library",
-    src: encodeURI("Modern Hip-Hop.mp3"),
-    gradient: "linear-gradient(135deg, #eab308 0%, #b45309 100%)"
   },
   {
     title: "Slayring",
     artist: "Local Library",
-    src: encodeURI("Slayring.mp3"),
+    file: "Slayring.mp3",
     gradient: "linear-gradient(135deg, #ec4899 0%, #831843 100%)"
-  },
-  {
-    title: "Stuck In The Trap",
-    artist: "Local Library",
-    src: encodeURI("Stuck In The Trap.mp3"),
-    gradient: "linear-gradient(135deg, #a855f7 0%, #312e81 100%)"
   },
   {
     title: "Techno Ghost",
     artist: "Local Library",
-    src: encodeURI("Techno Ghost.mp3"),
+    file: "Techno Ghost.mp3",
     gradient: "linear-gradient(135deg, #14b8a6 0%, #111827 100%)"
   }
 ];
 
-const audio = new Audio();
-audio.preload = "metadata";
-
 // Referencias DOM
+const audio = document.getElementById("audioPlayer");
 const dynamicIsland = document.getElementById("dynamicIsland");
 const islandExpanded = document.getElementById("islandExpanded");
 const lockscreenClock = document.getElementById("lockscreenClock");
 const iphoneScreen = document.getElementById("iphoneScreen");
 const wallpaperLayer = document.getElementById("wallpaperLayer");
+const hintPill = document.getElementById("hintPill");
 
 const miniCover = document.getElementById("miniCover");
 const compactTitle = document.getElementById("compactTitle");
@@ -96,15 +65,18 @@ const swatches = document.querySelectorAll(".swatch");
 const wpButtons = document.querySelectorAll(".wp-btn");
 const customWallpaperInput = document.getElementById("customWallpaperInput");
 
-// Selector de canciones dentro de la Dynamic Island
+// Fila con selector de pista + botón para cargar MP3 local manualmente si hace falta
+const selectorRow = document.createElement("div");
+selectorRow.style.cssText = "display:flex; gap:6px; align-items:center; margin-top:4px;";
+
 const trackSelect = document.createElement("select");
 trackSelect.setAttribute("aria-label", "Seleccionar canción");
 trackSelect.style.cssText = `
-  margin-top: 4px;
-  width: 100%;
-  background: rgba(255, 255, 255, 0.12);
+  flex: 1;
+  min-width: 0;
+  background: rgba(255, 255, 255, 0.14);
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 10px;
   padding: 4px 8px;
   font-size: 0.7rem;
@@ -113,25 +85,55 @@ trackSelect.style.cssText = `
   cursor: pointer;
 `;
 
-tracks.forEach((t, idx) => {
-  const opt = document.createElement("option");
-  opt.value = idx;
-  opt.textContent = `${idx + 1}. ${t.title}`;
-  opt.style.background = "#14141c";
-  opt.style.color = "#ffffff";
-  trackSelect.appendChild(opt);
-});
+const loadMp3Label = document.createElement("label");
+loadMp3Label.title = "Cargar archivos MP3 desde carpeta";
+loadMp3Label.textContent = "+ MP3";
+loadMp3Label.style.cssText = `
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  padding: 4px 8px;
+  font-size: 0.66rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+`;
+
+const mp3FileInput = document.createElement("input");
+mp3FileInput.type = "file";
+mp3FileInput.accept = "audio/*";
+mp3FileInput.multiple = true;
+mp3FileInput.hidden = true;
+loadMp3Label.appendChild(mp3FileInput);
+
+selectorRow.appendChild(trackSelect);
+selectorRow.appendChild(loadMp3Label);
 
 const controlsRow = document.querySelector(".controls-row");
 if (islandExpanded && controlsRow) {
-  islandExpanded.insertBefore(trackSelect, controlsRow);
+  islandExpanded.insertBefore(selectorRow, controlsRow);
 }
+
+function renderTrackOptions() {
+  trackSelect.innerHTML = "";
+  tracks.forEach((t, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = `${idx + 1}. ${t.title}`;
+    opt.style.background = "#14141c";
+    opt.style.color = "#ffffff";
+    trackSelect.appendChild(opt);
+  });
+}
+
+renderTrackOptions();
 
 let currentTrackIndex = 0;
 let isExpanded = false;
 let hudTimeout = null;
 
-audio.volume = 0.7;
+audio.volume = 0.8;
 
 function formatTime(sec) {
   if (!Number.isFinite(sec) || sec < 0) return "0:00";
@@ -140,11 +142,15 @@ function formatTime(sec) {
   return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
 }
 
+function showStatusMessage(msg) {
+  if (hintPill) hintPill.textContent = msg;
+}
+
 function loadTrack(index, autoPlay = false) {
   currentTrackIndex = (index + tracks.length) % tracks.length;
   const track = tracks[currentTrackIndex];
 
-  audio.src = track.src;
+  audio.src = track.blobUrl ? track.blobUrl : `./${encodeURI(track.file)}`;
   audio.load();
 
   compactTitle.textContent = track.title;
@@ -159,7 +165,7 @@ function loadTrack(index, autoPlay = false) {
   progressFill.style.width = "0%";
 
   if (autoPlay) {
-    audio.play().catch(() => syncPlayState(false));
+    playCurrentAudio();
   }
 }
 
@@ -169,10 +175,28 @@ function syncPlayState(playing) {
   pauseIcon.classList.toggle("hidden", !playing);
 }
 
+function playCurrentAudio() {
+  const playPromise = audio.play();
+  if (playPromise !== undefined) {
+    playPromise
+      .then(() => {
+        syncPlayState(true);
+        showStatusMessage(`Reproduciendo: ${tracks[currentTrackIndex].title}`);
+      })
+      .catch((err) => {
+        syncPlayState(false);
+        console.error("Error al reproducir:", err);
+        showStatusMessage(`No se pudo abrir "${tracks[currentTrackIndex].file}". Prueba con "+ MP3".`);
+      });
+  }
+}
+
 function togglePlay() {
-  if (!audio.src) loadTrack(currentTrackIndex, false);
+  if (!audio.src) {
+    loadTrack(currentTrackIndex, false);
+  }
   if (audio.paused) {
-    audio.play().catch((err) => console.error("Error al reproducir:", err));
+    playCurrentAudio();
   } else {
     audio.pause();
   }
@@ -180,20 +204,50 @@ function togglePlay() {
 
 audio.addEventListener("play", () => syncPlayState(true));
 audio.addEventListener("pause", () => syncPlayState(false));
+
 audio.addEventListener("loadedmetadata", () => {
   totalTimeEl.textContent = formatTime(audio.duration);
 });
+
 audio.addEventListener("timeupdate", () => {
   if (!audio.duration) return;
   const pct = (audio.currentTime / audio.duration) * 100;
   progressFill.style.width = `${pct}%`;
   currentTimeEl.textContent = formatTime(audio.currentTime);
 });
+
 audio.addEventListener("ended", () => {
   loadTrack(currentTrackIndex + 1, true);
 });
 
-// Expandir / Contraer Dynamic Island
+audio.addEventListener("error", () => {
+  syncPlayState(false);
+  const failedFile = tracks[currentTrackIndex]?.file || "audio";
+  showStatusMessage(`Archivo no encontrado: ${failedFile} (usa "+ MP3" o revisa el nombre)`);
+});
+
+loadMp3Label.addEventListener("click", (e) => e.stopPropagation());
+mp3FileInput.addEventListener("change", (e) => {
+  e.stopPropagation();
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
+
+  tracks.length = 0;
+  files.forEach((f, idx) => {
+    const cleanName = f.name.replace(/\.[^/.]+$/, "");
+    tracks.push({
+      title: cleanName,
+      artist: "Archivo Local",
+      file: f.name,
+      blobUrl: URL.createObjectURL(f),
+      gradient: `linear-gradient(135deg, hsl(${(idx * 47) % 360}, 85%, 55%), hsl(${(idx * 47 + 65) % 360}, 75%, 35%))`
+    });
+  });
+
+  renderTrackOptions();
+  loadTrack(0, true);
+});
+
 function setExpanded(expand) {
   isExpanded = expand;
   dynamicIsland.classList.toggle("expanded", isExpanded);
@@ -217,7 +271,6 @@ iphoneScreen.addEventListener("click", (e) => {
   }
 });
 
-// Controles
 playPauseBtn.addEventListener("click", (e) => {
   e.stopPropagation();
   togglePlay();
@@ -233,10 +286,10 @@ nextBtn.addEventListener("click", (e) => {
   loadTrack(currentTrackIndex + 1, !audio.paused);
 });
 
-trackSelect.addEventListener("click", (e) => e.stopPropagation());
+selectorRow.addEventListener("click", (e) => e.stopPropagation());
 trackSelect.addEventListener("change", (e) => {
   e.stopPropagation();
-  loadTrack(Number(e.target.value), !audio.paused);
+  loadTrack(Number(e.target.value), true);
 });
 
 progressBar.addEventListener("click", (e) => {
@@ -247,7 +300,6 @@ progressBar.addEventListener("click", (e) => {
   audio.currentTime = ratio * audio.duration;
 });
 
-// Botones físicos
 powerBtn.addEventListener("click", () => {
   iphoneScreen.classList.toggle("off");
 });
@@ -271,7 +323,6 @@ volDownBtn.addEventListener("click", () => {
   showVolumeHud();
 });
 
-// Cambio de acabado metálico
 swatches.forEach((btn) => {
   btn.addEventListener("click", () => {
     swatches.forEach((s) => s.classList.remove("active"));
@@ -280,20 +331,17 @@ swatches.forEach((btn) => {
   });
 });
 
-// Cambio de fondo predefinido
 wpButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
     wpButtons.forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
 
-    // Quitar imagen subida si había una y volver al tema dinámico
     wallpaperLayer.classList.remove("has-custom-image");
     wallpaperLayer.style.backgroundImage = "";
     document.body.setAttribute("data-wallpaper", btn.dataset.wp);
   });
 });
 
-// Subir foto personalizada desde el PC como fondo del iPhone
 customWallpaperInput.addEventListener("change", (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
@@ -307,7 +355,6 @@ customWallpaperInput.addEventListener("change", (e) => {
   reader.readAsDataURL(file);
 });
 
-// Reloj en tiempo real
 function updateRealClock() {
   const now = new Date();
   const hours = String(now.getHours()).padStart(2, "0");
@@ -325,7 +372,6 @@ function updateRealClock() {
   lockDate.textContent = dateText.charAt(0).toUpperCase() + dateText.slice(1);
 }
 
-// Inicialización
 loadTrack(0, false);
 updateRealClock();
 setInterval(updateRealClock, 15000);
