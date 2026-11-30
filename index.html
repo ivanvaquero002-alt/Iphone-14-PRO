@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iPhone 14 Pro — Dynamic Island Music</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="iphone.png">
+</head>
+<body data-theme="deep-purple" data-wallpaper="aurora">
+  <main class="stage">
+    <!-- Panel izquierdo: Acabados y Fondos -->
+    <aside class="palette-panel" aria-label="Personalización del iPhone">
+      <div class="panel-group">
+        <span class="palette-title">Acabado</span>
+        <div class="swatches">
+          <button class="swatch active" data-theme="deep-purple" title="Deep Purple" aria-label="Deep Purple"></button>
+          <button class="swatch" data-theme="space-black" title="Space Black" aria-label="Space Black"></button>
+          <button class="swatch" data-theme="gold" title="Gold" aria-label="Gold"></button>
+          <button class="swatch" data-theme="silver" title="Silver" aria-label="Silver"></button>
+        </div>
+      </div>
+
+      <div class="panel-divider"></div>
+
+      <div class="panel-group">
+        <span class="palette-title">Fondo</span>
+        <div class="wallpapers-list">
+          <button class="wp-btn active" data-wp="aurora" title="Aurora Boreal" aria-label="Fondo Aurora"></button>
+          <button class="wp-btn" data-wp="sunset" title="Atardecer Neón" aria-label="Fondo Atardecer"></button>
+          <button class="wp-btn" data-wp="ocean" title="Océano Profundo" aria-label="Fondo Océano"></button>
+          <button class="wp-btn" data-wp="cyber" title="Cyberpunk" aria-label="Fondo Cyberpunk"></button>
+          <button class="wp-btn" data-wp="minimal" title="OLED Negro Puro" aria-label="Fondo OLED"></button>
+          <label class="wp-upload-btn" title="Subir imagen propia" aria-label="Subir imagen propia">
+            +
+            <input type="file" id="customWallpaperInput" accept="image/*" hidden />
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Chasis iPhone 14 Pro -->
+    <div class="iphone-frame" id="iphoneFrame">
+      <!-- Botones físicos laterales -->
+      <div class="btn-hardware silent-switch" title="Interruptor silencio"></div>
+      <button class="btn-hardware vol-up" id="volUpBtn" title="Subir volumen" aria-label="Subir volumen"></button>
+      <button class="btn-hardware vol-down" id="volDownBtn" title="Bajar volumen" aria-label="Bajar volumen"></button>
+      <button class="btn-hardware power-btn" id="powerBtn" title="Bloquear / Encender pantalla" aria-label="Encender o apagar pantalla"></button>
+
+      <!-- Bisel interior y pantalla -->
+      <div class="iphone-bezel">
+        <div class="iphone-screen" id="iphoneScreen">
+          <!-- Fondo dinámico -->
+          <div class="wallpaper" id="wallpaperLayer">
+            <div class="orb orb-1"></div>
+            <div class="orb orb-2"></div>
+            <div class="orb orb-3"></div>
+          </div>
+
+          <!-- Barra de estado superior -->
+          <header class="status-bar">
+            <span class="status-time" id="statusClock">19:30</span>
+            <div class="status-icons">
+              <svg viewBox="0 0 24 24" class="icon-svg" aria-hidden="true">
+                <rect x="2" y="14" width="3" height="6" rx="1" />
+                <rect x="7" y="11" width="3" height="9" rx="1" />
+                <rect x="12" y="7" width="3" height="13" rx="1" />
+                <rect x="17" y="3" width="3" height="17" rx="1" />
+              </svg>
+              <svg viewBox="0 0 24 24" class="icon-svg" aria-hidden="true">
+                <path d="M12 18.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm-4.95-2.64a7 7 0 0 1 9.9 0l1.42-1.42a9 9 0 0 0-12.74 0l1.42 1.42zm-3.54-3.53a12 12 0 0 1 16.98 0l1.41-1.42a14 14 0 0 0-19.8 0l1.41 1.42z" />
+              </svg>
+              <div class="battery">
+                <div class="battery-level"></div>
+              </div>
+            </div>
+          </header>
+
+          <!-- DYNAMIC ISLAND -->
+          <section class="dynamic-island-wrapper">
+            <div class="dynamic-island" id="dynamicIsland" role="region" aria-label="Dynamic Island Reproductor">
+              <!-- Vista compacta -->
+              <div class="island-compact" id="islandCompact">
+                <div class="compact-left">
+                  <div class="mini-cover" id="miniCover"></div>
+                  <span class="compact-title" id="compactTitle">Electric Dreams</span>
+                </div>
+                <div class="camera-dot" aria-hidden="true"></div>
+                <div class="compact-right">
+                  <div class="mini-eq" id="miniEq" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Vista expandida -->
+              <div class="island-expanded" id="islandExpanded">
+                <div class="expanded-top">
+                  <div class="album-art" id="albumArt"></div>
+                  <div class="track-meta">
+                    <span class="badge-audio">LOSSLESS AUDIO</span>
+                    <h2 class="track-title" id="trackTitle">Electric Dreams</h2>
+                    <p class="track-artist" id="trackArtist">Local Library</p>
+                  </div>
+                  <div class="expanded-eq" id="expandedEq" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span><span></span>
+                  </div>
+                </div>
+
+                <!-- Barra de progreso -->
+                <div class="progress-area">
+                  <span class="time-label" id="currentTime">0:00</span>
+                  <div class="progress-bar" id="progressBar" role="slider" aria-label="Progreso de canción" tabindex="0">
+                    <div class="progress-fill" id="progressFill"></div>
+                  </div>
+                  <span class="time-label" id="totalTime">0:00</span>
+                </div>
+
+                <!-- Controles -->
+                <div class="controls-row">
+                  <button class="ctrl-btn" id="prevBtn" title="Anterior" aria-label="Canción anterior">
+                    <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+                  </button>
+                  <button class="ctrl-btn play-btn" id="playPauseBtn" title="Reproducir / Pausar" aria-label="Reproducir o pausar">
+                    <svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    <svg id="pauseIcon" class="hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                  </button>
+                  <button class="ctrl-btn" id="nextBtn" title="Siguiente" aria-label="Siguiente canción">
+                    <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Indicador lateral de volumen (HUD iOS) -->
+          <div class="volume-hud" id="volumeHud" aria-hidden="true">
+            <div class="volume-hud-fill" id="volumeHudFill"></div>
+          </div>
+
+          <!-- Reloj gigante pantalla de bloqueo -->
+          <div class="lockscreen-clock" id="lockscreenClock">
+            <p class="lock-date" id="lockDate">Lunes, 30 de noviembre</p>
+            <h1 class="lock-time" id="lockTime">19:30</h1>
+          </div>
+
+          <!-- Sugerencia de uso en pantalla -->
+          <div class="hint-pill" id="hintPill">
+            Toca la Dynamic Island para expandir o cambiar pista
+          </div>
+
+          <!-- Accesos inferiores pantalla de bloqueo -->
+          <footer class="lock-footer">
+            <div class="lock-action" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M9 2h6l1 7-2 3v10h-4V12L8 9l1-7z"/></svg>
+            </div>
+            <div class="home-indicator"></div>
+            <div class="lock-action" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M9 4 7.17 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.17L15 4H9zm3 13a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>
+            </div>
+          </footer>
+
+          <!-- Capa de pantalla apagada -->
+          <div class="screen-off-overlay" id="screenOffOverlay"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
